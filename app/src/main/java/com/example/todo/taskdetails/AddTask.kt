@@ -66,6 +66,7 @@ import com.example.todo.ui.theme.prussianBlue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -135,6 +136,9 @@ fun AddTaskScreen(onBack: () -> Unit) {
         calendar.get(Calendar.MONTH),
         calendar.get(Calendar.DAY_OF_MONTH)
     )
+
+    // Asks for the notification permission when needed
+    val onNotifyChange = rememberNotifyChangeHandler { notify.value = it }
 
     // File picker launcher
 
@@ -233,14 +237,10 @@ fun AddTaskScreen(onBack: () -> Unit) {
 
             // Category selection closed in box
             Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
+                PickerField(
                     value = category.value,
-                    onValueChange = {},
-                    label = { Text("Category") },
-                    readOnly = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { expanded.value = true }
+                    label = "Category",
+                    onClick = { expanded.value = true }
                 )
 
                 DropdownMenu(
@@ -264,16 +264,10 @@ fun AddTaskScreen(onBack: () -> Unit) {
 
 
             // Select time
-            OutlinedTextField(
+            PickerField(
                 value = dueDate.value,
-                onValueChange = { },
-                label = { Text("Complete By (Date & Time)") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        datePickerDialog.show()
-                    },
-                readOnly = true
+                label = "Complete By (Date & Time)",
+                onClick = { datePickerDialog.show() }
             )
 
 
@@ -291,7 +285,7 @@ fun AddTaskScreen(onBack: () -> Unit) {
                 )
                 // Enabling notifications
                 Switch(
-                    checked = notify.value, onCheckedChange = { notify.value = it },
+                    checked = notify.value, onCheckedChange = onNotifyChange,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
                         uncheckedThumbColor = Color.White,
@@ -414,14 +408,13 @@ fun AddTaskScreen(onBack: () -> Unit) {
                                     taskId = id
                                 )
                             }
+
+                            // Go back to home after saving, so the list contains the new task
+                            withContext(Dispatchers.Main) {
+                                onBack()
+                            }
                         }
-
                     }
-                    // Go back to home
-                    if (!title.value.isBlank()) {
-                        onBack()
-                    }
-
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = emerald,

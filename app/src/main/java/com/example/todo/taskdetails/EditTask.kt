@@ -120,7 +120,7 @@ fun EditTaskScreen(taskId: Long, onBack: () -> Unit) {
                     if (updatedTask.notify && updatedTask.dueTime - notificationTimeMils > System.currentTimeMillis()) {
                         scheduleNotification(
                             context = context,
-                            timeInMillis = updatedTask.dueTime,
+                            timeInMillis = updatedTask.dueTime - notificationTimeMils,
                             taskId = updatedTask.id,
                             title = updatedTask.title
                         )
@@ -239,6 +239,9 @@ fun EditTaskContent(
         calendar.get(Calendar.DAY_OF_MONTH)
     )
 
+
+    // Asks for the notification permission when needed
+    val onNotifyChange = rememberNotifyChangeHandler { notify.value = it }
 
     // File picker launcher
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -391,14 +394,10 @@ fun EditTaskContent(
 
             // Category selection closed in box
             Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
+                PickerField(
                     value = category.value,
-                    onValueChange = {},
-                    label = { Text("Category") },
-                    readOnly = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { expanded.value = true }
+                    label = "Category",
+                    onClick = { expanded.value = true }
                 )
 
                 DropdownMenu(
@@ -421,16 +420,10 @@ fun EditTaskContent(
             }
 
             // Select time
-            OutlinedTextField(
+            PickerField(
                 value = dueDate.value,
-                onValueChange = { },
-                label = { Text("Complete By (Date & Time)") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        datePickerDialog.show()
-                    },
-                readOnly = true
+                label = "Complete By (Date & Time)",
+                onClick = { datePickerDialog.show() }
             )
 
             // Creation time
@@ -456,7 +449,7 @@ fun EditTaskContent(
                 )
                 // Enabling notifications
                 Switch(
-                    checked = notify.value, onCheckedChange = { notify.value = it },
+                    checked = notify.value, onCheckedChange = onNotifyChange,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
                         uncheckedThumbColor = Color.White,
