@@ -154,8 +154,15 @@ fun scheduleNotification(context: Context, timeInMillis: Long,taskId: Int, title
 
     val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || alarmManager.canScheduleExactAlarms()) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()) {
         alarmManager.setExactAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            timeInMillis,
+            pendingIntent
+        )
+    } else {
+        // Exact alarms are not allowed, so the reminder can be a bit late
+        alarmManager.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             timeInMillis,
             pendingIntent

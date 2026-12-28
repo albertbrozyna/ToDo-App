@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.example.todo.DatabaseProvider
 import com.example.todo.R
 import com.example.todo.Task
+import com.example.todo.cancelNotification
 import com.example.todo.loadPreferenceString
 import com.example.todo.ui.theme.emerald
 import kotlinx.coroutines.CoroutineScope
@@ -233,6 +234,9 @@ fun HomeScreen(
                     onSettingsClick = onSettingsClick,
                     onClearAllTasks = {
                         CoroutineScope(Dispatchers.IO).launch {
+                            taskDao.getAllTasks().forEach {
+                                cancelNotification(context, it.id, it.title)
+                            }
                             taskDao.deleteAllTasks()
                             tasks.value = emptyList()
                         }

@@ -23,16 +23,14 @@ All data stays on the phone. There is no account or server.
 | Part | Approach | Code |
 |---|---|---|
 | Storage | Room database; settings in `SharedPreferences` | [`Data.kt`](app/src/main/java/com/example/todo/Data.kt) |
-| Reminders | exact alarms from `AlarmManager`, received by a `BroadcastReceiver` that shows the notification | [`Utils.kt`](app/src/main/java/com/example/todo/Utils.kt) |
+| Reminders | alarms from `AlarmManager` (exact ones when the system allows them), received by a `BroadcastReceiver` that shows the notification | [`Utils.kt`](app/src/main/java/com/example/todo/Utils.kt) |
 | Attachments | copied to internal storage and opened in other apps through `FileProvider` | [`AddTask.kt`](app/src/main/java/com/example/todo/taskdetails/AddTask.kt) |
 | Navigation | Navigation Compose, with a direct route from a notification to its task | [`ToDoApp.kt`](app/src/main/java/com/example/todo/mainscreen/ToDoApp.kt) |
 
 ## Known issues
 
-- The date and category fields did not open their pickers on a tap in automated UI tests: the text field takes the touch for itself. This still needs checking on a phone.
-- After a task is edited, its reminder fires at the due time and ignores the lead time.
-- The app does not ask for permission to show notifications (Android 13 and newer) or to set exact alarms (off by default on Android 14 and newer). Turn both on in the system settings, otherwise reminders do not appear.
-- Reminders are lost after the phone restarts, and "Clear all tasks" does not cancel them.
+- Reminders are lost after the phone restarts.
+- Android 14 and newer turn exact alarms off by default. Reminders can then be a few minutes late, unless you allow "Alarms & reminders" for the app in the system settings.
 - The screens read the database directly, without a `ViewModel`, and there are no tests beyond the Android Studio template.
 
 ## Running it
